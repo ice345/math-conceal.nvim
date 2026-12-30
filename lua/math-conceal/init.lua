@@ -305,4 +305,26 @@ function M.setup(opts)
   M._register_filetype_hook()
 end
 
-return M
+-- The documented buffer API lives in `math-conceal.nvim`. Forward it on first
+-- use so that requiring this module and calling `setup()` stay cheap.
+local runtime_api = {
+  attach = true,
+  detach = true,
+  refresh = true,
+  get_attachment = true,
+  resolve_source = true,
+  setup_buffer = true,
+  get_buffer_config = true,
+  is_presentation_mode = true,
+  set = true,
+  set_hl = true,
+  set_highlights = true,
+}
+
+return setmetatable(M, {
+  __index = function(_, key)
+    if runtime_api[key] then
+      return require("math-conceal.nvim")[key]
+    end
+  end,
+})

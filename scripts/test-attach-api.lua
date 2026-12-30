@@ -51,7 +51,24 @@ local function run()
 
   local conceal = require("math-conceal")
   conceal.setup({ image = { enabled = false } })
-  conceal = require("math-conceal.nvim")
+  assert_eq("unknown fields stay nil", conceal.no_such_field, nil)
+  assert_eq("setup keeps the runtime unloaded", package.loaded["math-conceal.nvim"], nil)
+  for _, name in ipairs({
+    "attach",
+    "detach",
+    "refresh",
+    "get_attachment",
+    "resolve_source",
+    "setup_buffer",
+    "get_buffer_config",
+    "is_presentation_mode",
+    "set",
+    "set_hl",
+    "set_highlights",
+  }) do
+    assert_eq("top-level " .. name, type(conceal[name]), "function")
+    assert_eq("forwarded " .. name, conceal[name], require("math-conceal.nvim")[name])
+  end
 
   local bufnr = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_set_current_buf(bufnr)
