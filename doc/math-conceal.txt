@@ -53,7 +53,10 @@ lazy.nvim setup with graphical equation conceal:
   return {
     "ice345/math-conceal.nvim",
     main = "math-conceal",
-    build = "cargo build --release --manifest-path service/Cargo.toml",
+    version = "*", -- use a release tag so the service matches the plugin
+    build = function(plugin)
+      require("math-conceal.install").install({ root = plugin.dir, wait = true })
+    end,
     opts = {
       conceal = { "greek", "script", "math", "font", "delim", "phy" },
       ft = { "plaintex", "tex", "context", "bibtex", "markdown", "typst" },
@@ -65,7 +68,9 @@ lazy.nvim setup with graphical equation conceal:
 <
 
 The Rust service is required only when graphical equation rendering is enabled.
-Build it manually or via a plugin manager build hook, which requires Rust/Cargo:
+The build hook above downloads the binary of the installed release for macOS
+(Apple silicon and Intel) and Linux x86_64. On other platforms, or to follow a
+branch, build it from source with Rust/Cargo:
 >
   cargo build --release --manifest-path service/Cargo.toml
 <
@@ -234,7 +239,9 @@ SNACKS PICKER PREVIEWS
 When Snacks is available, math-conceal automatically wraps the stock
 `Snacks.picker.preview.file` previewer. Typst, Markdown, and LaTeX file previews
 receive ASCII/Unicode conceal. Typst and Markdown also request graphical
-conceal when `image.enabled=true`.
+conceal when `image.enabled=true`. The adapter is installed together with the
+runtime, which loads with the first matching buffer. To cover previews opened
+before that, call `require("math-conceal.nvim")` after `setup()`.
 
 Scratch preview buffers use presentation mode. If Snacks reuses an already
 loaded source buffer, the adapter preserves its existing buffer mode and adds a

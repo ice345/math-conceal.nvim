@@ -2,21 +2,27 @@
 
 中文版文档：[zh-cn](./doc/zh_cn.md)
 
-Faster and More Precise [LaTeX](https://www.latex-project.org/) and [typst](https://github.com/typst/typst) conceal for [Neovim](https://github.com/neovim/neovim).
+Faster and more precise [LaTeX](https://www.latex-project.org/) and [Typst](https://github.com/typst/typst) conceal for [Neovim](https://github.com/neovim/neovim). Formulas are typeset as images right in the buffer, or shown as Unicode symbols; put the cursor on one and its source comes back.
 
-### Typst Equation Conceal
+Based on [pxwg/math-conceal.nvim](https://github.com/pxwg/math-conceal.nvim).
 
-https://github.com/user-attachments/assets/d78175a5-7462-40b6-be63-087fd100b97a
+### Typst equations
 
-### Markdown Equation Conceal (Compatible with Stream Output)
+Move onto a formula to see its source with a live preview above it. The preview follows while you type and marks the part under the cursor in red.
 
-https://github.com/user-attachments/assets/359fb62f-2031-4b5c-8d0b-0fe835fccd80
+![Moving through rendered Typst equations and typing a new one with live preview](./doc/assets/typst.gif)
 
-### LaTeX Conceal
+### Markdown equations
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/affbcc24-df83-4a45-9f02-aeba891f7727" alt="LaTeX ASCII/Unicode Conceal" width="80%">
-</p>
+Rendering keeps up with text that is streamed into the buffer, such as the output of a language model.
+
+![Markdown text with LaTeX equations streaming into a buffer and rendering as it arrives](./doc/assets/markdown.gif)
+
+### LaTeX symbols
+
+Only the symbol under the cursor is expanded, not the whole line.
+
+![Moving through a LaTeX file while single symbols expand to their source](./doc/assets/latex.gif)
 
 ## Features
 
@@ -28,6 +34,15 @@ https://github.com/user-attachments/assets/359fb62f-2031-4b5c-8d0b-0fe835fccd80
 - Typst in other filetypes: render and conceal Typst embedded in Org, Markdown fences, and other Tree-sitter hosts from configuration.
 - Support multiple conceal patterns, including greek letters, script letters, math symbols, font styles, delimiters, and physical units.
 - Multiple highlight groups for different conceal patterns, allowing you to customize the appearance of each pattern (all highlight groups can be found in [highlights](./highlights/highlights.md)).
+
+## Requirements
+
+- Tree-sitter parsers for the languages you use: `latex`, `typst`, `markdown`, and `markdown_inline`.
+- For equations rendered as images:
+  - Neovim 0.11 or newer.
+  - A terminal with the kitty graphics protocol, such as [kitty](https://sw.kovidgoyal.net/kitty/) or [Ghostty](https://ghostty.org/).
+  - The rendering service. The `build` hook below downloads it for macOS (Apple silicon and Intel) and Linux x86_64. On other platforms, build it with Rust/Cargo.
+  - For Markdown, network access the first time, to download the [MiTeX](https://github.com/mitex-rs/mitex) Typst package.
 
 ## Installation
 
@@ -63,6 +78,16 @@ return {
   },
 }
 ```
+
+To build the service from source instead, or to follow a branch, use this in place of `version` and `build`:
+
+```lua
+build = "cargo build --release --locked --manifest-path service/Cargo.toml",
+```
+
+Run `:checkhealth math-conceal` if formulas do not show up. All options are described in [`:help math-conceal`](./doc/math-conceal.txt).
+
+Inline formulas are kept to one row so that they match the text size. Tall ones, such as fractions, are cut off at the top and bottom; write those as display equations.
 
 ## References
 

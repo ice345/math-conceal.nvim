@@ -1,20 +1,26 @@
 # math-conceal.nvim ☀️
 
-为 [Neovim](https://github.com/neovim/neovim) 提供更快、更精确的 [LaTeX](https://www.latex-project.org/) 和 [typst](https://github.com/typst/typst) 隐藏功能。
+为 [Neovim](https://github.com/neovim/neovim) 提供更快、更精确的 [LaTeX](https://www.latex-project.org/) 和 [Typst](https://github.com/typst/typst) 隐藏功能。公式可以直接在缓冲区里排版成图片，也可以显示为 Unicode 符号；光标移上去就会显示源码。
 
-### Typst 数学公式 Conceal
+基于 [pxwg/math-conceal.nvim](https://github.com/pxwg/math-conceal.nvim)。
 
-https://github.com/user-attachments/assets/d78175a5-7462-40b6-be63-087fd100b97a
+### Typst 公式
 
-### Markdown 数学公式 Conceal（兼容流式输出）
+光标移到公式上会显示源码，并在上方给出实时预览。输入时预览同步更新，光标所在的部分标为红色。
 
-https://github.com/user-attachments/assets/359fb62f-2031-4b5c-8d0b-0fe835fccd80
+![在渲染好的 Typst 公式间移动，并在实时预览下输入新公式](./assets/typst.gif)
 
-### LaTeX Conceal
+### Markdown 公式
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/affbcc24-df83-4a45-9f02-aeba891f7727" alt="LaTeX ASCII/Unicode 字符 Conceal" width="80%">
-</p>
+文本流式写入缓冲区时（例如大语言模型的输出），公式会随到随渲染。
+
+![带 LaTeX 公式的 Markdown 文本流式写入并即时渲染](./assets/markdown.gif)
+
+### LaTeX 符号
+
+只展开光标下的那个符号，而不是整行。
+
+![在 LaTeX 文件中移动光标，符号逐个展开为源码](./assets/latex.gif)
 
 ## 简介
 
@@ -32,6 +38,15 @@ https://github.com/user-attachments/assets/359fb62f-2031-4b5c-8d0b-0fe835fccd80
 - 支持多种隐藏模式，包括希腊字母、脚本字母、数学符号、字体样式、分隔符和物理单位。
 - 多种高亮组用于不同的隐藏模式，允许您自定义每种模式的外观（所有高亮组可以在 [highlights](../highlights/highlights.md) 中找到）。
 
+## 要求
+
+- 所用语言的 Tree-sitter 解析器：`latex`、`typst`、`markdown` 和 `markdown_inline`。
+- 将公式渲染成图片还需要：
+  - Neovim 0.11 或更新版本。
+  - 支持 kitty 图形协议的终端，例如 [kitty](https://sw.kovidgoyal.net/kitty/) 或 [Ghostty](https://ghostty.org/)。
+  - 渲染服务。下面的 `build` 会为 macOS（Apple 芯片和 Intel）和 Linux x86_64 下载编译好的程序；其他平台请用 Rust/Cargo 编译。
+  - Markdown 首次渲染时需要联网，以下载 [MiTeX](https://github.com/mitex-rs/mitex) 的 Typst 包。
+
 ## 安装
 
 ### lazy.nvim
@@ -41,7 +56,10 @@ return {
   "ice345/math-conceal.nvim",
   event = "VeryLazy",
   main = "math-conceal",
-  build = "cargo build --release --manifest-path service/Cargo.toml", -- 图形化公式渲染需要
+  version = "*", -- 使用发布版本，保证渲染服务与插件一致
+  build = function(plugin) -- 可选：图形化公式渲染需要
+    require("math-conceal.install").install({ root = plugin.dir, wait = true })
+  end,
   --- @type LaTeXConcealOptions
   opts = {
     conceal = {
@@ -63,6 +81,16 @@ return {
   },
 }
 ```
+
+如果想从源码编译渲染服务，或者跟随某个分支，把 `version` 和 `build` 换成：
+
+```lua
+build = "cargo build --release --locked --manifest-path service/Cargo.toml",
+```
+
+公式没有显示时，运行 `:checkhealth math-conceal` 检查。全部选项见 [`:help math-conceal`](./math-conceal.txt)。
+
+行内公式固定占一行，以便与正文字号一致；分式等较高的公式上下会被裁掉，请改用行间公式。
 
 ## 参考
 
