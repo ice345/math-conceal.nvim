@@ -253,7 +253,7 @@ function M.ensure(bufnr, binding, _kind)
     local message = "service binary not found: " .. tostring(binary)
     if binary == "typst-concealer-service" or binary == "typst-concealer-service.exe" then
       message = message
-        .. ". Install math-conceal-service with :Rocks install math-conceal-service, or set image.renderers.<name>.service_binary."
+        .. ". Run `cargo build --release --manifest-path service/Cargo.toml` in the plugin directory, or set image.renderers.<name>.service_binary."
     end
     notify(message, vim.log.levels.ERROR)
     return nil
