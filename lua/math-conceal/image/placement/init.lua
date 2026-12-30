@@ -117,11 +117,24 @@ local function folded(view)
   return false
 end
 
+-- The cursor row of the current window, unless 'concealcursor' covers the mode.
+local function revealed_row(winid, mode)
+  if vim.api.nvim_get_current_win() ~= winid then
+    return nil
+  end
+  local flag = mode:match("^[vVsS\22\19]") and "v" or mode:match("^[iR]") and "i" or mode:match("^c") and "c" or "n"
+  if vim.wo[winid].concealcursor:find(flag, 1, true) then
+    return nil
+  end
+  return vim.api.nvim_win_get_cursor(winid)[1] - 1
+end
+
 local function visibility_opts(surface, conceal_in_normal)
   local cursor = vim.api.nvim_win_get_cursor(surface.win)
   local mode = vim.api.nvim_get_mode().mode or ""
   return {
     cursor = { row = cursor[1] - 1, col = cursor[2] },
+    revealed_row = revealed_row(surface.win, mode),
     selection = visual_selection(surface.win),
     mode = mode,
     conceal_in_normal = conceal_in_normal == true,

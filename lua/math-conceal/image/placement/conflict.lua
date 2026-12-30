@@ -28,6 +28,11 @@ local function cursor_collides(cursor, view)
   return start_col ~= nil and cursor.col >= start_col and cursor.col < end_col
 end
 
+-- Neovim shows the text of this row, so an inline image would repeat it.
+local function on_revealed_row(row, request, view)
+  return row ~= nil and request.display_kind == "inline" and row >= view.row and row <= view.end_row
+end
+
 local function selection_cols_for_row(selection, row)
   if selection == nil or row < selection.start_row or row > selection.end_row then
     return nil, nil
@@ -109,7 +114,7 @@ local function intrinsically_source(records, views, opts, key)
   then
     return true
   end
-  if selection_collides(opts.selection, view) then
+  if on_revealed_row(opts.revealed_row, request, view) or selection_collides(opts.selection, view) then
     return true
   end
   if opts.conceal_in_normal ~= true or opts.mode ~= "n" then
@@ -142,7 +147,7 @@ function M.resolve(records, views, opts)
       or (request.display_kind == "block" and request.source_boundary_role == "sandwich")
     then
       source[key] = true
-    elseif selection_collides(opts.selection, view) then
+    elseif on_revealed_row(opts.revealed_row, request, view) or selection_collides(opts.selection, view) then
       source[key] = true
     elseif opts.conceal_in_normal ~= true or opts.mode ~= "n" then
       if cursor_collides(opts.cursor, view) then

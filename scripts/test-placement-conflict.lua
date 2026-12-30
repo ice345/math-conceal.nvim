@@ -70,6 +70,15 @@ source = conflict.resolve(records, views, {
 assert_true("selection reveals parent", source.parent)
 assert_false("child remains eligible inside selected parent source", source.child)
 
+source = conflict.resolve({ first = ready(), second = ready(), block = ready("isolated") }, {
+  first = { row = 0, col = 5, end_row = 0, end_col = 9 },
+  second = { row = 1, col = 5, end_row = 1, end_col = 9 },
+  block = { row = 0, col = 12, end_row = 0, end_col = 20 },
+}, { cursor = { row = 0, col = 0 }, mode = "i", revealed_row = 0 })
+assert_true("inline formula on a revealed row shows its source only", source.first)
+assert_false("inline formula on another row stays rendered", source.second)
+assert_false("display formula beside the cursor stays rendered", source.block)
+
 local overlap_records = { left = ready(), right = ready() }
 local overlap_views = {
   left = { row = 2, col = 0, end_row = 2, end_col = 5 },
