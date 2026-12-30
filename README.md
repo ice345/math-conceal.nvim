@@ -31,53 +31,6 @@ https://github.com/user-attachments/assets/359fb62f-2031-4b5c-8d0b-0fe835fccd80
 
 ## Installation
 
-### rocks.nvim
-
-#### Command style
-
-```vim
-:Rocks install math-conceal.nvim
-```
-
-#### Declare style
-
-`~/.config/nvim/rocks.toml`:
-
-```toml
-[plugins]
-"math-conceal.nvim" = "scm"
-```
-
-Then
-
-```vim
-:Rocks sync
-```
-
-or:
-
-```sh
-$ luarocks --lua-version 5.1 --local --tree ~/.local/share/nvim/rocks install math-conceal.nvim
-# ~/.local/share/nvim/rocks is the default rocks tree path
-# you can change it according to your vim.g.rocks_nvim.rocks_path
-```
-
-Graphical equation conceal also needs the optional Rust service binary:
-
-```vim
-:Rocks install math-conceal-service
-```
-
-or:
-
-```sh
-$ luarocks --lua-version 5.1 --local --tree ~/.local/share/nvim/rocks install math-conceal-service
-```
-
-The service rock builds from source and requires Rust/Cargo. New prebuilt service
-binaries are distributed through GitHub Releases; existing binary rocks may still
-be available for older versions.
-
 ### lazy.nvim
 
 ```lua
