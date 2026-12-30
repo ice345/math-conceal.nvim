@@ -11,7 +11,7 @@ end
 
 function M.describe(track, ctx, layout, config, projection_key)
   local key = common.realization_key(track, ctx, config, layout.key, "markdown-math")
-  local source, line_map = wrapper.build_slot_document(track, ctx, config, nil, layout.foreground)
+  local source, line_map = wrapper.build_slot_document(track, ctx, config, nil, layout.foreground, layout.single_row)
   local display_kind = track.source_display_kind or "inline"
   local block_padding = math.max(0, tonumber(config.block_padding_cols) or 0)
   return {

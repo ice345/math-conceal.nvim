@@ -23,6 +23,12 @@ function M.placeholder_row(row, cols)
   return table.concat(line)
 end
 
+---Whether inline formulas may take more rows than their line. The rows are
+---lined up with `screenpos()`, which accounts for conceal from Neovim 0.13 on.
+function M.multi_row_inline()
+  return vim.fn.has("nvim-0.13") == 1
+end
+
 function M.natural_dimensions(display_kind, source_rows, width_px, height_px)
   width_px = math.max(1, tonumber(width_px) or 1)
   height_px = math.max(1, tonumber(height_px) or 1)
@@ -31,7 +37,7 @@ function M.natural_dimensions(display_kind, source_rows, width_px, height_px)
   local cell_w, cell_h = state.cell_size()
   local cols, rows
   if cell_w ~= nil and cell_h ~= nil then
-    if display_kind ~= "block" and source_rows == 1 then
+    if display_kind ~= "block" and source_rows == 1 and height_px < 1.5 * cell_h then
       local aspect = width_px / height_px
       cols = math.max(1, math.floor(cell_h * aspect / cell_w + 0.5))
       rows = 1

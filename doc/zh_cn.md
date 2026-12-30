@@ -90,8 +90,6 @@ build = "cargo build --release --locked --manifest-path service/Cargo.toml",
 
 公式没有显示时，运行 `:checkhealth math-conceal` 检查。全部选项见 [`:help math-conceal`](./math-conceal.txt)。
 
-行内公式固定占一行，以便与正文字号一致；分式等较高的公式上下会被裁掉，请改用行间公式。
-
 ## 参考
 
 - [ts_query_lsp](https://github.com/ribru17/ts_query_ls) 我使用这个 LSP 作为预提交钩子来格式化查询文件。

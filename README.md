@@ -87,8 +87,6 @@ build = "cargo build --release --locked --manifest-path service/Cargo.toml",
 
 Run `:checkhealth math-conceal` if formulas do not show up. All options are described in [`:help math-conceal`](./doc/math-conceal.txt).
 
-Inline formulas are kept to one row so that they match the text size. Tall ones, such as fractions, are cut off at the top and bottom; write those as display equations.
-
 ## References
 
 - [ts_query_lsp](https://github.com/ribru17/ts_query_ls) I use this LSP as a pre-commit hook to format the query file.

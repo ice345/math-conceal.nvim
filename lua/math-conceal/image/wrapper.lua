@@ -238,24 +238,84 @@ local function inline_naturalize_prelude(enabled)
 ]]
 end
 
+-- A formula up to this many rows tall is shrunk into one row. Taller ones get
+-- extra rows, or are shrunk as well where extra rows cannot be laid out.
+local SINGLE_ROW_LIMIT = 1.25
+-- Where the text baseline sits in a terminal row, from its top.
+local BASELINE_RATIO = 0.77
+
+-- Typst lets inline equations overhang into the paragraph leading, so their
+-- measured height leaves out the top and bottom. Without leading it is exact.
+-- A strut on the same baseline then tells ascent and descent apart; content
+-- that is not a single line has no such baseline and is centered instead.
+local INLINE_FIT = [[
+  let __body = if __math { { set par(leading: 0pt); __it } } else { __it }
+  let __w = measure(__it).width
+  let __h = measure(__body).height
+  let __desc = if __math { measure({ set par(leading: 0pt); __it; box(width: 1pt, height: 100pt) }).height - 100pt } else { 2 * __h }
+  let __desc = calc.max(0pt, __desc)
+  let __asc = if __desc <= __h { __h - __desc } else { none }
+  let __free(body) = block(width: __w + 4pt, body)
+  if __h <= __limit * __mh {
+    let __s = calc.min(1, __mh / __h)
+    let __top = if __asc == none { (__mh - __h * __s) / 2 } else {
+      calc.max(__asc * __s, calc.min(__base, __mh - __desc * __s)) - __asc * __s
+    }
+    block(width: __w * __s, height: __mh, place(top + left, dy: __top, scale(__s * 100%, origin: top + left, reflow: true, __free(__body))))
+  } else {
+    let __side = calc.max(1, calc.ceil((__h / __mh - 1) / 2 - 0.01))
+    if __asc != none {
+      // Leave the baseline by at most a quarter row to save a row on each side.
+      __side = calc.max(
+        __side,
+        calc.ceil((__asc - __base) / __mh - 0.25),
+        calc.ceil((__desc - __mh + __base) / __mh - 0.25),
+      )
+    }
+    let __tw = calc.max(1, calc.ceil(__w / __mw - 0.001)) * __mw
+    let __th = (2 * __side + 1) * __mh
+    let __top = if __asc == none { (__th - __h) / 2 } else {
+      calc.max(0pt, calc.min(__side * __mh + __base - __asc, __th - __h))
+    }
+    block(width: __tw, height: __th, place(top + left, dx: (__tw - __w) / 2, dy: __top, __free(__body)))
+  }
+}
+]]
+
+---Wrap a formula so that its image fills whole terminal rows.
+---@param config table
+---@param source_rows integer
+---@param opts {naturalize: boolean?, display_kind: string?, math: boolean?, single_row: boolean?}?
 function M.inline_wrap(config, source_rows, opts)
   opts = opts or {}
   local state = require("math-conceal.image.state")
+  local multi_row = require("math-conceal.image.grid").multi_row_inline()
   local cell_w, cell_h = state.cell_size()
   local baseline = baseline_pt(config)
   local naturalize = inline_naturalize_prelude(opts.naturalize == true)
   if cell_h ~= nil and cell_w ~= nil then
     local cell_w_pt = baseline * (cell_w / cell_h)
+    if opts.display_kind ~= "block" and (multi_row or source_rows == 1) then
+      return "#context { let __it = [" .. naturalize,
+        string.format(
+          "]; let __mh = %gpt; let __mw = %gpt; let __base = %gpt; let __limit = %s; let __math = %s\n",
+          baseline,
+          cell_w_pt,
+          baseline * BASELINE_RATIO,
+          multi_row and not opts.single_row and tostring(SINGLE_ROW_LIMIT) or "float.inf",
+          tostring(opts.math ~= false)
+        ) .. INLINE_FIT
+    end
     if source_rows == 1 then
       return "#context { let __it = [" .. naturalize,
         string.format(
-          "]; let __d = measure(__it); let __mh = %gpt; let __mw = %gpt;"
+          "]; let __d = measure(__it); let __mh = %gpt;"
             .. " let __rows = __d.height / __mh;"
-            .. " if __rows <= 1.5 { block(width: __d.width, height: __mh, clip: true, align(horizon, __it)) }"
-            .. " else { let __r = calc.max(1, calc.ceil(__rows - 0.001));"
-            .. " block(width: __d.width, height: __r * __mh, align(horizon, __it)) } }\n",
+            .. " if __rows <= %g { let __s = calc.min(1, 1 / __rows);"
+            .. " block(width: __d.width * __s, height: __mh, align(horizon, scale(__s * 100%%, reflow: true, __it))) }"
+            .. " else { block(width: __d.width, height: calc.ceil(__rows - 0.001) * __mh, align(horizon, __it)) } }\n",
           baseline,
-          cell_w_pt
+          SINGLE_ROW_LIMIT
         )
     end
 
@@ -348,7 +408,7 @@ function M.source_range(track)
   }
 end
 
-function M.build_slot_document(track, ctx, config, window_layout, foreground)
+function M.build_slot_document(track, ctx, config, window_layout, foreground, single_row)
   local parts = {}
   local cur_line, cur_col = 1, 1
   local function append(text)
@@ -379,6 +439,9 @@ function M.build_slot_document(track, ctx, config, window_layout, foreground)
   else
     prefix, suffix = M.inline_wrap(config, source_rows, {
       naturalize = render_policy == "inline_naturalized",
+      display_kind = track.source_display_kind,
+      math = render_policy == nil,
+      single_row = single_row,
     })
   end
   if prefix ~= "" then

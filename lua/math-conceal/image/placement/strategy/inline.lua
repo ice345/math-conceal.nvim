@@ -1,3 +1,5 @@
+local grid = require("math-conceal.image.grid")
+local inline_rows = require("math-conceal.image.placement.inline-rows")
 local surface_api = require("math-conceal.image.placement.surface")
 
 local M = {}
@@ -45,12 +47,18 @@ function M.apply(surface, record, _view, layout)
     surface_api.conceal_fragment(surface, fragment, index == 1, ids)
   end
 
+  -- One row goes into the text, `inline-rows` lays out the others around it.
+  local text_row = 1
   local extra_rows = {}
-  for image_row = 2, record.grid.rows do
-    extra_rows[#extra_rows + 1] = surface_api.placeholder_line(record, image_row, 0)
+  if grid.multi_row_inline() then
+    text_row = inline_rows.text_row(record.grid.rows)
+  else
+    for image_row = 2, record.grid.rows do
+      extra_rows[#extra_rows + 1] = surface_api.placeholder_line(record, image_row, 0)
+    end
   end
   local opts = {
-    virt_text = surface_api.placeholder_line(record, 1, 0),
+    virt_text = surface_api.placeholder_line(record, text_row, 0),
     virt_text_pos = "inline",
     invalidate = true,
     priority = surface_api.SLOT_PRIORITY,

@@ -67,6 +67,10 @@ function M.effective_grid(surface, request)
     local left = math.max(0, math.floor(tonumber(fit.left_padding_cols) or 0))
     local right = math.max(0, math.floor(tonumber(fit.right_padding_cols) or 0))
     cols = math.min(cols, math.max(1, M.text_width(surface) - left - right))
+  elseif rows > 1 and grid.multi_row_inline() and (cols > M.text_width(surface) or not vim.wo[surface.win].wrap) then
+    -- Rows of a formula that is wider than the window cannot line up, and
+    -- without 'wrap' its column is unknown. Shrink it into the text row.
+    cols, rows = math.max(1, math.ceil(cols / rows)), 1
   end
   return { cols = cols, rows = rows }
 end

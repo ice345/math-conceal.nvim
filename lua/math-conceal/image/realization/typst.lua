@@ -50,7 +50,8 @@ end
 
 local function code_variant(track, ctx, config, layout, role, policy)
   local display_track = apply_code_role(track, role, policy)
-  local source, line_map = wrapper.build_slot_document(display_track, ctx, config, layout.window)
+  local source, line_map =
+    wrapper.build_slot_document(display_track, ctx, config, layout.window, nil, layout.window.single_row)
   return {
     source = source,
     source_hash = vim.fn.sha256(source),
@@ -74,7 +75,7 @@ end
 
 local function describe_formula(track, ctx, layout, config, projection_key)
   local key = common.realization_key(track, ctx, config, layout.key, "typst-math")
-  local source, line_map = wrapper.build_slot_document(track, ctx, config, nil, layout.foreground)
+  local source, line_map = wrapper.build_slot_document(track, ctx, config, nil, layout.foreground, layout.single_row)
   local display_kind = track.source_display_kind or "inline"
   return {
     adapter = "typst",

@@ -456,6 +456,12 @@ Restrict rendering by path:
         math with the center of the text area or its source column.
         Inline math and Typst code placement are unchanged.
 
+        Inline formulas keep the size of the text. One that is taller than its
+        text row, such as a fraction, gets extra screen rows above and below,
+        also inside a wrapped line. It is shrunk into one row instead where
+        these rows cannot be lined up: before Neovim 0.13, with 'nowrap', and
+        when the formula is wider than the window.
+
                                                    *math-conceal-image.styling_type*
 `image.styling_type`~
         One of `colorscheme`, `simple`, or `none`.

@@ -1,6 +1,7 @@
 local boundary_block = require("math-conceal.image.placement.strategy.boundary-block")
 local conflict = require("math-conceal.image.placement.conflict")
 local inline = require("math-conceal.image.placement.strategy.inline")
+local inline_rows = require("math-conceal.image.placement.inline-rows")
 local isolated_block = require("math-conceal.image.placement.strategy.isolated-block")
 local surface_api = require("math-conceal.image.placement.surface")
 local terminal = require("math-conceal.image.terminal")
@@ -283,6 +284,7 @@ function M.reconcile_window(winid, transaction)
   else
     commit()
   end
+  inline_rows.sync(surface, views)
   return true
 end
 

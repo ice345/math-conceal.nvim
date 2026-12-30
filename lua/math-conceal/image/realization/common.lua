@@ -35,12 +35,16 @@ function M.window_context(winid, config)
   local baseline = baseline_pt(config)
   local cell_w, cell_h = state.cell_size()
   local cell_w_pt = cell_w ~= nil and cell_h ~= nil and baseline * (cell_w / cell_h) or baseline * 0.55
+  -- `screenpos()` leaves concealed text in place without 'wrap', so the rows of
+  -- a tall inline formula could not be lined up there.
+  local single_row = not vim.wo[winid].wrap
   local signature = table.concat({
     tostring(baseline),
     tostring(text_width),
     tostring(cell_w or ""),
     tostring(cell_h or ""),
     tostring(cell_w_pt),
+    tostring(single_row),
   }, "\0")
   return {
     winid = winid,
@@ -50,6 +54,7 @@ function M.window_context(winid, config)
     cell_h = cell_h,
     cell_w_pt = cell_w_pt,
     width_pt = text_width * cell_w_pt,
+    single_row = single_row,
     signature = vim.fn.sha256(signature),
   }
 end
@@ -62,11 +67,19 @@ function M.formula_layout(track, window_context, config)
   local binding = require("math-conceal.image").get_binding(track.bufnr)
   local color =
     require("math-conceal.environment").resolve_for(track.bufnr, window_context.winid, track, binding, config)
-  if not color then
+  local single_row = window_context.single_row == true and track.source_display_kind ~= "block"
+  if not color and not single_row then
     return M.shared_layout()
   end
-  local key = ("foreground:%06X"):format(color)
-  return { key = key, signature = key, foreground = color }
+  local parts = {}
+  if color then
+    parts[#parts + 1] = ("foreground:%06X"):format(color)
+  end
+  if single_row then
+    parts[#parts + 1] = "single-row"
+  end
+  local key = table.concat(parts, ":")
+  return { key = key, signature = key, foreground = color, single_row = single_row }
 end
 
 function M.realization_key(track, ctx, config, layout_key, variant)
