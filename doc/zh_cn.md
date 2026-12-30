@@ -34,51 +34,6 @@ https://github.com/user-attachments/assets/359fb62f-2031-4b5c-8d0b-0fe835fccd80
 
 ## 安装
 
-### rocks.nvim
-
-#### 命令方式
-
-```vim
-:Rocks install math-conceal.nvim
-```
-
-#### 声明方式
-
-`~/.config/nvim/rocks.toml`:
-
-```toml
-[plugins]
-"math-conceal.nvim" = "scm"
-```
-
-然后
-
-```vim
-:Rocks sync
-```
-
-或：
-
-```sh
-$ luarocks --lua-version 5.1 --local --tree ~/.local/share/nvim/rocks install math-conceal.nvim
-# ~/.local/share/nvim/rocks 是默认 rocks tree 路径
-# 可根据你的 vim.g.rocks_nvim.rocks_path 进行更改
-```
-
-图形化公式 conceal 还需要安装可选的 Rust 服务二进制：
-
-```vim
-:Rocks install math-conceal-service
-```
-
-或：
-
-```sh
-$ luarocks --lua-version 5.1 --local --tree ~/.local/share/nvim/rocks install math-conceal-service
-```
-
-LuaRocks 会优先使用适配当前平台的预构建 service rock；如果没有可用的预构建版本，则会从源码构建，此时需要 Rust/Cargo。
-
 ### lazy.nvim
 
 ```lua
